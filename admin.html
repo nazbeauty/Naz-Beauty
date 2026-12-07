@@ -276,7 +276,7 @@ console.log("Price:", $("price").value, "Stock:", $("stock").value);
   clearMessage();
 
   const name=$("name").value.trim();
-  const price=Number($("price").value);
+  const price=Number($("price").value.replace(/,/g,"").trim());
   const stock=Number($("stock").value);
 
   if(!name || $("price").value==="" || $("stock").value===""){
