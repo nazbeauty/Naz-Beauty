@@ -129,7 +129,7 @@ button:disabled{opacity:.5}
 <div id="ordersList">چاوەڕێ بکە...</div>
 </div>
 </section>
-</section>
+</section>#
 </main>
 
 <script>
@@ -280,9 +280,15 @@ console.log("Price:", $("price").value, "Stock:", $("stock").value);
   const stock=Number($("stock").value);
 
   if(!name || $("price").value==="" || $("stock").value===""){
-    showMessage("ناوی بەرهەم، نرخ و بڕی کۆگا پێویستن.","error");
-    return;
-  }
+  showMessage(
+    "ئەنجامی پشکنین:\n"+
+    "ناو: ["+$("name").value+"]\n"+
+    "نرخ: ["+$("price").value+"]\n"+
+    "کۆگا: ["+$("stock").value+"]",
+    "error"
+  );
+  return;
+}
   if(!name || $("price").value==="" || $("stock").value===""){
   showMessage(
     "ئەنجامی پشکنین:\n"+
