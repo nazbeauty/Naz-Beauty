@@ -279,7 +279,7 @@ console.log("Price:", $("price").value, "Stock:", $("stock").value);
   const price=Number($("price").value.replace(/,/g,"").trim());
   const stock=Number($("stock").value);
 
-  if(!name || $("price").value==="" || $("stock").value===""){
+  if(!name || $("price").value.replace(/,/g,"").trim()==="" || $("stock").value===""){
   showMessage(
     "ئەنجامی پشکنین:\n"+
     "ناو: ["+$("name").value+"]\n"+
