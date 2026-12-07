@@ -271,6 +271,8 @@ async function uploadImage(file){
 }
 
 $("saveBtn").onclick=async()=>{
+  console.log("Name:", $("name").value);
+console.log("Price:", $("price").value, "Stock:", $("stock").value);
   clearMessage();
 
   const name=$("name").value.trim();
