@@ -68,6 +68,7 @@ button:disabled{opacity:.5}
 <div class="card">
 <h2 id="formTitle">زیادکردنی بەرهەمی نوێ</h2>
 <input type="hidden" id="productId">
+<input type="hidden" id="productActive" value="true">
 
 <label>ناوی بەرهەم</label>
 <input id="name" placeholder="ناوی بەرهەم">
@@ -133,7 +134,7 @@ button:disabled{opacity:.5}
 
 <script>
 const SUPABASE_URL = "https://imuorbcprpbighlqkzij.supabase.co";
-const SUPABASE_KEY = "PUBLISHABLE_KEY__sb_publishable_ya4gz2ePp8jhIDgkRh-KK4Q_RgEo3Mu7";
+const SUPABASE_KEY = "sb_publishable_ya4gz2ePp8jhIDgkRh-KK4Q_RgEo3Mu7";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -153,6 +154,7 @@ function clearMessage(){
 
 async function checkAdmin(){
   const {data:{session},error}=await db.auth.getSession();
+
   if(error || !session){
     $("loginBox").classList.remove("hidden");
     $("panel").classList.add("hidden");
@@ -181,6 +183,7 @@ async function checkAdmin(){
 
 $("loginBtn").onclick=async()=>{
   clearMessage();
+
   const email=$("email").value.trim();
   const password=$("password").value;
 
@@ -190,13 +193,16 @@ $("loginBtn").onclick=async()=>{
   }
 
   $("loginBtn").disabled=true;
+
   const {error}=await db.auth.signInWithPassword({email,password});
+
   $("loginBtn").disabled=false;
 
   if(error){
     showMessage("چوونەژوورەوە سەرکەوتوو نەبوو: "+error.message,"error");
     return;
   }
+
   await checkAdmin();
 };
 
@@ -220,6 +226,7 @@ $("ordersTab").onclick=()=>{
 
 function resetForm(){
   $("productId").value="";
+  $("productActive").value="true";
   $("name").value="";
   $("description").value="";
   $("category").value="makeup";
@@ -228,6 +235,7 @@ function resetForm(){
   $("size").value="";
   $("imageFile").value="";
   $("currentImage").textContent="";
+  $("currentImage").dataset.url="";
   $("formTitle").textContent="زیادکردنی بەرهەمی نوێ";
   $("saveBtn").textContent="پاشەکەوتکردنی بەرهەم";
   $("cancelEditBtn").classList.add("hidden");
@@ -241,6 +249,7 @@ async function uploadImage(file){
   if(!file.type.startsWith("image/")){
     throw new Error("تکایە تەنها فایلێکی وێنە هەڵبژێرە.");
   }
+
   if(file.size>5*1024*1024){
     throw new Error("قەبارەی وێنە نابێت لە 5MB زیاتر بێت.");
   }
@@ -254,7 +263,10 @@ async function uploadImage(file){
 
   if(error) throw error;
 
-  const {data}=db.storage.from("product-images").getPublicUrl(path);
+  const {data}=db.storage
+    .from("product-images")
+    .getPublicUrl(path);
+
   return data.publicUrl;
 }
 
@@ -269,6 +281,7 @@ $("saveBtn").onclick=async()=>{
     showMessage("ناوی بەرهەم، نرخ و بڕی کۆگا پێویستن.","error");
     return;
   }
+
   if(!Number.isFinite(price) || price<0 || !Number.isInteger(stock) || stock<0){
     showMessage("نرخ و بڕی کۆگا بە ژمارەی دروست بنووسە.","error");
     return;
@@ -282,7 +295,10 @@ $("saveBtn").onclick=async()=>{
 
   try{
     let imageUrl=oldImage;
-    if(file) imageUrl=await uploadImage(file);
+
+    if(file){
+      imageUrl=await uploadImage(file);
+    }
 
     const product={
       name,
@@ -291,12 +307,15 @@ $("saveBtn").onclick=async()=>{
       price,
       stock,
       size:$("size").value.trim(),
-      is_active:true
+      is_active:id ? $("productActive").value==="true" : true
     };
 
-    if(imageUrl) product.image_url=imageUrl;
+    if(imageUrl){
+      product.image_url=imageUrl;
+    }
 
     let result;
+
     if(id){
       result=await db.from("Products").update(product).eq("id",id);
     }else{
@@ -306,6 +325,7 @@ $("saveBtn").onclick=async()=>{
     if(result.error) throw result.error;
 
     showMessage(id?"بەرهەمەکە نوێکرایەوە 🌸":"بەرهەمەکە زیادکرا 🌸");
+
     resetForm();
     await loadProducts();
 
@@ -357,6 +377,7 @@ async function loadProducts(){
       "نرخ: "+p.price+" دینار | کۆگا: "+p.stock+
       " | قەبارە: "+(p.size || "—")+
       " | دۆخ: "+(p.is_active?"چالاک":"ناچالاک");
+
     item.appendChild(info);
 
     const edit=document.createElement("button");
@@ -376,6 +397,7 @@ async function loadProducts(){
 
 function editProduct(p){
   $("productId").value=p.id;
+  $("productActive").value=String(p.is_active===true);
   $("name").value=p.name || "";
   $("description").value=p.description || "";
   $("category").value=p.category || "other";
@@ -383,16 +405,22 @@ function editProduct(p){
   $("stock").value=p.stock ?? "";
   $("size").value=p.size || "";
   $("imageFile").value="";
+
   $("currentImage").dataset.url=p.image_url || "";
-  $("currentImage").textContent=p.image_url?"وێنەی ئێستا هەیە؛ ئەگەر وێنەی نوێ هەڵنەبژێریت هەر ئەوە دەمێنێتەوە.":"وێنەی ئێستا نییە.";
+  $("currentImage").textContent=p.image_url
+    ?"وێنەی ئێستا هەیە؛ ئەگەر وێنەی نوێ هەڵنەبژێریت هەر ئەوە دەمێنێتەوە."
+    :"وێنەی ئێستا نییە.";
+
   $("formTitle").textContent="دەستکاریکردنی بەرهەم";
   $("saveBtn").textContent="پاشەکەوتکردنی گۆڕانکاری";
   $("cancelEditBtn").classList.remove("hidden");
+
   $("productsSection").scrollIntoView({behavior:"smooth"});
 }
 
 async function toggleProduct(p){
   const action=p.is_active?"ناچالاککردن":"چالاککردن";
+
   if(!confirm("دڵنیایت لە "+action+"ی ئەم بەرهەمە؟")) return;
 
   const {error}=await db.from("Products")
