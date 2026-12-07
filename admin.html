@@ -298,7 +298,7 @@ const price = Number(priceText.replace(/[،,٬\s]/g, "").trim());
 
 const stock=Number($("stock").value);
 
-  if(!name || $("price").value.replace(/,/g,"").trim()==="" || $("stock").value===""){
+if(!name || !priceText.replace(/[،,٬\s]/g, "").trim() || $("stock").value===""){
   showMessage(
     "ئەنجامی پشکنین:\n"+
     "ناو: ["+$("name").value+"]\n"+
