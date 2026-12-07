@@ -137,6 +137,7 @@ const SUPABASE_URL = "https://imuorbcprpbighlqkzij.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ya4gz2ePp8jhIDgkRhKK4Q_RgEo3Mu7";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
 
 function formatKurdishPrice(value){
   const digits = String(value).replace(/[٠-٩۰-۹]/g, d =>
