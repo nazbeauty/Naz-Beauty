@@ -1,0 +1,479 @@
+
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Naz Beauty | Admin Panel</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff7fa;color:#513b48;font-family:Arial,sans-serif}
+header{background:#f5dce7;padding:20px;text-align:center}
+header h1{margin:0;color:#8c526d}
+main{max-width:950px;margin:22px auto;padding:15px}
+.card{background:white;border:1px solid #efd9e3;border-radius:15px;padding:18px;margin-bottom:18px;box-shadow:0 3px 12px #00000008}
+h2{font-size:19px;color:#985d78;margin-top:0}
+input,select,textarea,button{font:inherit;width:100%;padding:12px;margin:7px 0;border:1px solid #e5cbd7;border-radius:9px}
+textarea{min-height:75px}
+button{background:#bd7898;color:white;border:0;cursor:pointer;font-weight:bold}
+button.secondary{background:#8b7180}
+button.danger{background:#b94d68}
+button:disabled{opacity:.5}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.product,.order{border:1px solid #f0dce5;padding:12px;border-radius:12px;margin:10px 0;background:#fffafd}
+.product img{width:85px;height:85px;object-fit:cover;border-radius:9px;float:right;margin-left:12px}
+.product:after{content:"";display:block;clear:both}
+.small{font-size:13px;color:#806b77;line-height:1.8}
+.hidden{display:none!important}
+#message{padding:10px;border-radius:8px;margin:10px 0;white-space:pre-wrap}
+.success{background:#e7f7ed;color:#23643b}
+.error{background:#ffebef;color:#9a2943}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{width:auto;flex:1;min-width:110px}
+.status{font-size:13px;color:#805b70}
+@media(max-width:550px){.row{grid-template-columns:1fr}main{padding:10px}}
+</style>
+</head>
+<body>
+<header>
+<h1>🎀 Naz Beauty — بەشی ئەدمین 🎀</h1>
+<p>بەڕێوەبردنی بەرهەم و داواکارییەکان</p>
+</header>
+
+<main>
+<div id="message" class="hidden"></div>
+
+<section id="loginBox" class="card">
+<h2>چوونەژوورەوەی ئەدمین</h2>
+<input id="email" type="email" placeholder="ئیمەیڵ">
+<input id="password" type="password" placeholder="وشەی نهێنی">
+<button id="loginBtn">چوونەژوورەوە</button>
+</section>
+
+<section id="panel" class="hidden">
+<div class="card">
+<div class="row">
+<div><strong>بەخێربێیت بۆ ئەدمینی Naz Beauty 🌸</strong></div>
+<div><button class="secondary" id="logoutBtn">چوونەدەرەوە</button></div>
+</div>
+</div>
+
+<div class="tabs">
+<button id="productsTab">بەرهەمەکان</button>
+<button id="ordersTab">داواکارییەکان</button>
+</div>
+
+<section id="productsSection">
+<div class="card">
+<h2 id="formTitle">زیادکردنی بەرهەمی نوێ</h2>
+<input type="hidden" id="productId">
+
+<label>ناوی بەرهەم</label>
+<input id="name" placeholder="ناوی بەرهەم">
+
+<label>وەسف / زانیاری بەرهەم</label>
+<textarea id="description" placeholder="وەسفی بەرهەم"></textarea>
+
+<div class="row">
+<div>
+<label>جۆری بەرهەم</label>
+<select id="category">
+<option value="makeup">ماکیاژ</option>
+<option value="perfume">بۆن</option>
+<option value="hair">بابەتی قژ</option>
+<option value="body">بابەتی جسم</option>
+<option value="sets">سێت</option>
+<option value="sample">دابەشکاری</option>
+<option value="other">بابەتی جیاواز</option>
+</select>
+</div>
+<div>
+<label>نرخ بە دیناری عێراقی</label>
+<input id="price" type="number" min="0" placeholder="نرخ">
+</div>
+</div>
+
+<div class="row">
+<div>
+<label>بڕ / کۆگا</label>
+<input id="stock" type="number" min="0" placeholder="ژمارە">
+</div>
+<div>
+<label>قەبارە</label>
+<input id="size" placeholder="قەبارە">
+</div>
+</div>
+
+<label>وێنەی بەرهەم لە مۆبایلەوە</label>
+<input id="imageFile" type="file" accept="image/*">
+<p class="small">قەبارەی وێنە نابێت لە 5MB زیاتر بێت.</p>
+<div id="currentImage" class="small"></div>
+
+<button id="saveBtn">پاشەکەوتکردنی بەرهەم</button>
+<button id="cancelEditBtn" class="secondary hidden">هەڵوەشاندنەوەی دەستکاریکردن</button>
+</div>
+
+<div class="card">
+<h2>لیستی بەرهەمەکان</h2>
+<button id="refreshProducts" class="secondary">نوێکردنەوەی لیست</button>
+<div id="productsList">چاوەڕێ بکە...</div>
+</div>
+</section>
+
+<section id="ordersSection" class="hidden">
+<div class="card">
+<h2>داواکارییەکانی کڕیاران</h2>
+<button id="refreshOrders" class="secondary">نوێکردنەوەی داواکارییەکان</button>
+<div id="ordersList">چاوەڕێ بکە...</div>
+</div>
+</section>
+</section>
+</main>
+
+<script>
+const SUPABASE_URL = "https://imuorbcprpbighlqkzij.supabase.co";
+const SUPABASE_KEY = "PUBLISHABLE_KEY__sb_publishable_ya4gz2ePp8jhIDgkRh-KK4Q_RgEo3Mu7";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = id => document.getElementById(id);
+
+function showMessage(message,type="success"){
+  const box=$("message");
+  box.textContent=message;
+  box.className=type;
+  box.classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function clearMessage(){
+  $("message").classList.add("hidden");
+}
+
+async function checkAdmin(){
+  const {data:{session},error}=await db.auth.getSession();
+  if(error || !session){
+    $("loginBox").classList.remove("hidden");
+    $("panel").classList.add("hidden");
+    return false;
+  }
+
+  const {data:roleData,error:roleError}=await db
+    .from("user_roles")
+    .select("role")
+    .eq("user_id",session.user.id)
+    .maybeSingle();
+
+  if(roleError || !roleData || roleData.role!=="admin"){
+    await db.auth.signOut();
+    showMessage("ئەم هەژمارە مۆڵەتی ئەدمینی نییە.","error");
+    $("loginBox").classList.remove("hidden");
+    $("panel").classList.add("hidden");
+    return false;
+  }
+
+  $("loginBox").classList.add("hidden");
+  $("panel").classList.remove("hidden");
+  await loadProducts();
+  return true;
+}
+
+$("loginBtn").onclick=async()=>{
+  clearMessage();
+  const email=$("email").value.trim();
+  const password=$("password").value;
+
+  if(!email || !password){
+    showMessage("تکایە ئیمەیڵ و وشەی نهێنی بنووسە.","error");
+    return;
+  }
+
+  $("loginBtn").disabled=true;
+  const {error}=await db.auth.signInWithPassword({email,password});
+  $("loginBtn").disabled=false;
+
+  if(error){
+    showMessage("چوونەژوورەوە سەرکەوتوو نەبوو: "+error.message,"error");
+    return;
+  }
+  await checkAdmin();
+};
+
+$("logoutBtn").onclick=async()=>{
+  await db.auth.signOut();
+  location.reload();
+};
+
+$("productsTab").onclick=()=>{
+  $("productsSection").classList.remove("hidden");
+  $("ordersSection").classList.add("hidden");
+  clearMessage();
+};
+
+$("ordersTab").onclick=()=>{
+  $("productsSection").classList.add("hidden");
+  $("ordersSection").classList.remove("hidden");
+  clearMessage();
+  loadOrders();
+};
+
+function resetForm(){
+  $("productId").value="";
+  $("name").value="";
+  $("description").value="";
+  $("category").value="makeup";
+  $("price").value="";
+  $("stock").value="";
+  $("size").value="";
+  $("imageFile").value="";
+  $("currentImage").textContent="";
+  $("formTitle").textContent="زیادکردنی بەرهەمی نوێ";
+  $("saveBtn").textContent="پاشەکەوتکردنی بەرهەم";
+  $("cancelEditBtn").classList.add("hidden");
+}
+
+$("cancelEditBtn").onclick=resetForm;
+
+async function uploadImage(file){
+  if(!file) return null;
+
+  if(!file.type.startsWith("image/")){
+    throw new Error("تکایە تەنها فایلێکی وێنە هەڵبژێرە.");
+  }
+  if(file.size>5*1024*1024){
+    throw new Error("قەبارەی وێنە نابێت لە 5MB زیاتر بێت.");
+  }
+
+  const ext=(file.name.split(".").pop() || "jpg").toLowerCase();
+  const path=crypto.randomUUID()+"."+ext;
+
+  const {error}=await db.storage
+    .from("product-images")
+    .upload(path,file,{upsert:false,contentType:file.type});
+
+  if(error) throw error;
+
+  const {data}=db.storage.from("product-images").getPublicUrl(path);
+  return data.publicUrl;
+}
+
+$("saveBtn").onclick=async()=>{
+  clearMessage();
+
+  const name=$("name").value.trim();
+  const price=Number($("price").value);
+  const stock=Number($("stock").value);
+
+  if(!name || $("price").value==="" || $("stock").value===""){
+    showMessage("ناوی بەرهەم، نرخ و بڕی کۆگا پێویستن.","error");
+    return;
+  }
+  if(!Number.isFinite(price) || price<0 || !Number.isInteger(stock) || stock<0){
+    showMessage("نرخ و بڕی کۆگا بە ژمارەی دروست بنووسە.","error");
+    return;
+  }
+
+  const id=$("productId").value;
+  const file=$("imageFile").files[0];
+  const oldImage=$("currentImage").dataset.url || "";
+
+  $("saveBtn").disabled=true;
+
+  try{
+    let imageUrl=oldImage;
+    if(file) imageUrl=await uploadImage(file);
+
+    const product={
+      name,
+      description:$("description").value.trim(),
+      category:$("category").value,
+      price,
+      stock,
+      size:$("size").value.trim(),
+      is_active:true
+    };
+
+    if(imageUrl) product.image_url=imageUrl;
+
+    let result;
+    if(id){
+      result=await db.from("Products").update(product).eq("id",id);
+    }else{
+      result=await db.from("Products").insert(product);
+    }
+
+    if(result.error) throw result.error;
+
+    showMessage(id?"بەرهەمەکە نوێکرایەوە 🌸":"بەرهەمەکە زیادکرا 🌸");
+    resetForm();
+    await loadProducts();
+
+  }catch(error){
+    showMessage("هەڵە لە پاشەکەوتکردن: "+error.message,"error");
+  }finally{
+    $("saveBtn").disabled=false;
+  }
+};
+
+async function loadProducts(){
+  $("productsList").textContent="چاوەڕێ بکە...";
+
+  const {data,error}=await db
+    .from("Products")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    $("productsList").textContent="هەڵە: "+error.message;
+    return;
+  }
+
+  if(!data || !data.length){
+    $("productsList").textContent="هیچ بەرهەمێک نییە.";
+    return;
+  }
+
+  $("productsList").innerHTML="";
+
+  data.forEach(p=>{
+    const item=document.createElement("div");
+    item.className="product";
+
+    if(p.image_url){
+      const img=document.createElement("img");
+      img.src=p.image_url;
+      img.alt=p.name || "Product";
+      item.appendChild(img);
+    }
+
+    const title=document.createElement("strong");
+    title.textContent=p.name || "";
+    item.appendChild(title);
+
+    const info=document.createElement("p");
+    info.className="small";
+    info.textContent=
+      "نرخ: "+p.price+" دینار | کۆگا: "+p.stock+
+      " | قەبارە: "+(p.size || "—")+
+      " | دۆخ: "+(p.is_active?"چالاک":"ناچالاک");
+    item.appendChild(info);
+
+    const edit=document.createElement("button");
+    edit.textContent="دەستکاریکردن";
+    edit.onclick=()=>editProduct(p);
+    item.appendChild(edit);
+
+    const deactivate=document.createElement("button");
+    deactivate.className="danger";
+    deactivate.textContent=p.is_active?"ناچالاککردن":"چالاککردن";
+    deactivate.onclick=()=>toggleProduct(p);
+    item.appendChild(deactivate);
+
+    $("productsList").appendChild(item);
+  });
+}
+
+function editProduct(p){
+  $("productId").value=p.id;
+  $("name").value=p.name || "";
+  $("description").value=p.description || "";
+  $("category").value=p.category || "other";
+  $("price").value=p.price ?? "";
+  $("stock").value=p.stock ?? "";
+  $("size").value=p.size || "";
+  $("imageFile").value="";
+  $("currentImage").dataset.url=p.image_url || "";
+  $("currentImage").textContent=p.image_url?"وێنەی ئێستا هەیە؛ ئەگەر وێنەی نوێ هەڵنەبژێریت هەر ئەوە دەمێنێتەوە.":"وێنەی ئێستا نییە.";
+  $("formTitle").textContent="دەستکاریکردنی بەرهەم";
+  $("saveBtn").textContent="پاشەکەوتکردنی گۆڕانکاری";
+  $("cancelEditBtn").classList.remove("hidden");
+  $("productsSection").scrollIntoView({behavior:"smooth"});
+}
+
+async function toggleProduct(p){
+  const action=p.is_active?"ناچالاککردن":"چالاککردن";
+  if(!confirm("دڵنیایت لە "+action+"ی ئەم بەرهەمە؟")) return;
+
+  const {error}=await db.from("Products")
+    .update({is_active:!p.is_active})
+    .eq("id",p.id);
+
+  if(error){
+    showMessage("هەڵە: "+error.message,"error");
+    return;
+  }
+
+  showMessage("دۆخی بەرهەمەکە گۆڕدرا.");
+  await loadProducts();
+}
+
+$("refreshProducts").onclick=loadProducts;
+
+async function loadOrders(){
+  $("ordersList").textContent="چاوەڕێ بکە...";
+
+  const {data,error}=await db
+    .from("orders")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    $("ordersList").textContent=
+      "نەتوانرا داواکارییەکان بخوێندرێنەوە. پێویستە Policy ـی تایبەت بە ئەدمین بۆ Orders دابمەزرێت. هەڵە: "+error.message;
+    return;
+  }
+
+  if(!data || !data.length){
+    $("ordersList").textContent="هیچ داواکارییەک نییە.";
+    return;
+  }
+
+  $("ordersList").innerHTML="";
+
+  data.forEach(order=>{
+    const card=document.createElement("div");
+    card.className="order";
+
+    const heading=document.createElement("strong");
+    heading.textContent="داواکاری #"+order.id;
+    card.appendChild(heading);
+
+    const details=document.createElement("p");
+    details.className="small";
+
+    const fields=[
+      ["ناوی کڕیار",order.customer_name],
+      ["ژمارەی مۆبایل",order.mobile_number],
+      ["شار / ناوچە",order.delivery_area],
+      ["ناونیشانی ورد",order.detailed_address],
+      ["کۆی بەرهەم",order.subtotal],
+      ["کرێی گەیاندن",order.delivery_fee],
+      ["کۆی گشتی",order.total],
+      ["زمان",order.customer_language],
+      ["بەروار",order.created_at]
+    ];
+
+    details.textContent=fields
+      .filter(([label,value])=>value!==null && value!==undefined && value!=="")
+      .map(([label,value])=>label+": "+value)
+      .join("\n");
+
+    card.appendChild(details);
+    $("ordersList").appendChild(card);
+  });
+}
+
+$("refreshOrders").onclick=loadOrders;
+
+db.auth.onAuthStateChange((event,session)=>{
+  if(event==="SIGNED_OUT"){
+    $("panel").classList.add("hidden");
+    $("loginBox").classList.remove("hidden");
+  }
+});
+
+checkAdmin();
+</script>
+</body>
+</html>
