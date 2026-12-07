@@ -138,7 +138,20 @@ const SUPABASE_KEY = "sb_publishable_ya4gz2ePp8jhIDgkRhKK4Q_RgEo3Mu7";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const $ = id => document.getElementById(id);
+function formatKurdishPrice(value){
+  const digits = String(value).replace(/[٠-٩۰-۹]/g, d =>
+    "٠١٢٣٤٥٦٧٨٩"[("٠١٢٣٤٥٦٧٨٩".indexOf(d) >= 0)
+      ? "٠١٢٣٤٥٦٧٨٩".indexOf(d)
+      : "۰۱۲۳۴۵۶۷۸۹".indexOf(d)]
+  );
+
+  const number = digits.replace(/,/g,"").replace(/[^\d]/g,"");
+  if(!number) return "";
+
+  return Number(number).toLocaleString("en-US")
+    .replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[Number(d)])
+    .replace(/,/g,"،");
+}
 
 function showMessage(message,type="success"){
   const box=$("message");
