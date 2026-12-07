@@ -289,7 +289,6 @@ console.log("Price:", $("price").value, "Stock:", $("stock").value);
   clearMessage();
 
   const name=$("name").value.trim();
-  const name=$("name").value.trim();
 
 const priceText = $("price").value
   .replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
@@ -298,7 +297,6 @@ const priceText = $("price").value
 const price = Number(priceText.replace(/[،,٬\s]/g, "").trim());
 
 const stock=Number($("stock").value);
-  const stock=Number($("stock").value);
 
   if(!name || $("price").value.replace(/,/g,"").trim()==="" || $("stock").value===""){
   showMessage(
