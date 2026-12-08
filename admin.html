@@ -403,9 +403,10 @@ async function loadProducts(){
     const info=document.createElement("p");
     info.className="small";
     info.textContent=
-      "نرخ: "+p.price+" دینار | کۆگا: "+p.stock+
+      "نرخ: "+formatKurdishPrice(p.price)+" دینار | کۆگا: "+p.stock+
       " | قەبارە: "+(p.size || "—")+
       " | دۆخ: "+(p.is_active?"چالاک":"ناچالاک");
+                " | قەبارە: "+(p.size ||      " | دۆخ: "+(p.is_active?"چالاک":"ناچالاک");
 
     item.appendChild(info);
 
