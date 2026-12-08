@@ -406,8 +406,6 @@ async function loadProducts(){
       "نرخ: "+formatKurdishPrice(p.price)+" دینار | کۆگا: "+p.stock+
       " | قەبارە: "+(p.size || "—")+
       " | دۆخ: "+(p.is_active?"چالاک":"ناچالاک");
-                " | قەبارە: "+(p.size ||      " | دۆخ: "+(p.is_active?"چالاک":"ناچالاک");
-
     item.appendChild(info);
 
     const edit=document.createElement("button");
