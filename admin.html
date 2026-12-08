@@ -429,7 +429,7 @@ function editProduct(p){
   $("name").value=p.name || "";
   $("description").value=p.description || "";
   $("category").value=p.category || "other";
-  $("price").value=p.price ?? "";
+ $("price").value=formatKurdishPrice(p.price ?? "");
   $("stock").value=p.stock ?? "";
   $("size").value=p.size || "";
   $("imageFile").value="";
