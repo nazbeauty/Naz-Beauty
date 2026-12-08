@@ -151,6 +151,9 @@ function formatKurdishPrice(value){
     .replace(/\B(?=(\d{3})+(?!\d))/g, ",")
     .replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
 }
+$("price").addEventListener("blur", ()=>{
+  $("price").value = formatKurdishPrice($("price").value);
+});
 function showMessage(message,type="success"){
   const box=$("message");
   box.textContent=message;
