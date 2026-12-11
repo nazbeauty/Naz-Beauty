@@ -209,4 +209,10 @@ $("checkout").addEventListener("submit",async e=>{
  try{const {data,error}=await client.rpc("place_naz_order",params);if(error)throw error;if(!data)throw new Error("No order ID returned");cart=[];renderCart();e.target.reset();renderAreas();$("orderStatus").textContent=dict[lang].sent+" "+(lang==="en"?"Order number: ":lang==="ar"?"رقم الطلب: ":"ژمارەی داواکاری: ")+String(data).slice(0,8)}
  catch(err){$("orderStatus").textContent=dict[lang].error;console.error(err)}finally{if(btn)btn.disabled=false}
 });
-$("search").addEventListener("input",renderProducts);$("area").addEventListener("change",renderCart);$("cartJump").onclick=()=>$("cartPanel").scrollIntoView({behavior:"smooth"});$("language").onchange=e=>{lang=e.target.valu
+$("search").addEventListener("input",renderProducts);$("area").addEventListener("change",renderCart);$("cartJump").onclick=()=>$("cartPanel").scrollIntoView({behavior:"smooth"});$("language").onchange=e=>{
+ lang=e.target.value;
+ applyLanguage();
+};
+
+applyLanguage();
+loadProducts();
