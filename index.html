@@ -189,7 +189,7 @@ function showDetail(id){const p=products.find(x=>String(getId(x))===String(id));
 function closeDetail(){$("detail").style.display="none"}
 async function loadProducts(){
  if(!client){$("loading").textContent=lang==="en"?"Supabase key is not configured.":lang==="ar"?"مفتاح قاعدة البيانات غير مضبوط.":"کلیلی پەیوەندی بنکەدراوە ڕێکنەخراوە.";return}
- try{const {data,error}=await client.from("products").select("*").eq("is_active",true).order("created_at",{ascending:false});if(error)throw error;products=data||[];$("loading").classList.add("hidden");renderProducts()}
+ try{const {data,error}=await client.from("Products").select("*").eq("is_active",true).order("created_at",{ascending:false});if(error)throw error;products=data||[];$("loading").classList.add("hidden");renderProducts()}
  catch(e){$("loading").textContent="نەتوانرا بەرهەمەکان بار بکرێن. دڵنیابە لە ڕێکخستنی Products و RLS.";console.error(e)}
 }
 $("checkout").addEventListener("submit",async e=>{
