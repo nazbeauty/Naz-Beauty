@@ -154,6 +154,27 @@ button,input,select,textarea{font-family:inherit}
 <footer><strong class="footer-brand">🎀 Naz Beauty 🎀</strong><div data-i18n="footer">کوالێتی، دڵنیایی، متمانە</div></footer>
 <div id="detail"><div class="modal"><button class="close" onclick="closeDetail()">✕</button><div id="detailContent"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<section class="panel" id="contactPanel">
+  <h2 data-i18n="contactTitle">پەیوەندی و پشتگیری</h2>
+  <p class="muted" data-i18n="contactSubtitle">ئەگەر پرسیار یان داواکارییەکی تایبەتت هەیە، پەیاممان بۆ بنێرە.</p>
+  <form id="contactForm">
+    <div class="two">
+      <input id="contactName" required maxlength="120" data-placeholder="contactName" placeholder="ناوی تەواو">
+      <input id="contactPhone" required inputmode="tel" maxlength="30" data-placeholder="contactPhone" placeholder="ژمارەی مۆبایل">
+    </div>
+    <input id="contactSubject" maxlength="160" data-placeholder="contactSubject" placeholder="بابەتی پەیام">
+    <textarea id="contactMessage" required maxlength="1000" rows="4" data-placeholder="contactMessage" placeholder="پەیامەکەت لێرە بنووسە..."></textarea>
+    <button type="submit" data-i18n="sendMessage">ناردنی پەیام</button>
+  </form>
+  <div id="contactStatus" class="status" role="status"></div>
+
+  <div class="social-links">
+    <a href="https://instagram.com/nazz._.beautyy" target="_blank" rel="noopener">Instagram: nazz._.beautyy</a>
+    <a href="https://www.snapchat.com/add/nazz.beautyy" target="_blank" rel="noopener">Snapchat: nazz.beautyy</a>
+    <a href="https://www.tiktok.com/@nazz._.beautyy" target="_blank" rel="noopener">TikTok: nazz._.beautyy</a>
+  </div>
+</section>
+
 <script>
 /* CONFIG: set your Supabase project URL and publishable key below.
    Never place a Supabase secret/service_role key in this file. */
